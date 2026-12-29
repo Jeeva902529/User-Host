@@ -1,200 +1,260 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import axios from "axios"
-import { Link } from "react-router-dom"
-import { ShoppingCart, ArrowLeft, Clock, X, Info, CheckCircle } from "lucide-react"
-import { Button } from "./ui/button"
-import { format } from "date-fns"
-import { ScrollArea } from "./ui/scroll-area"
-import { Badge } from "./ui/badge"
-import { Card, CardContent, CardFooter, CardHeader } from "./ui/card"
-import { Separator } from "./ui/separator"
+import { useState, useEffect, useCallback, useMemo } from "react";
+import axios from "axios";
+import { Link } from "react-router-dom";
+import { ShoppingCart, ArrowLeft, Clock, X, Info, CheckCircle, RefreshCw } from "lucide-react";
+import { Button } from "./ui/button";
+import { format } from "date-fns";
+import { Badge } from "./ui/badge";
+import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
+import { Separator } from "./ui/separator";
+import { API_BASE_URL } from "../data/categories";
+import { useToast } from "./ToastProvider";
 
 const CartPage = () => {
-  const [cartItems, setCartItems] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [cartItems, setCartItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState(null);
+  const { toast } = useToast();
+
+  const selectedTable = localStorage.getItem("tableNumber");
+  const token = localStorage.getItem("token");
+
+  const fetchUserOrders = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await axios.get(`${API_BASE_URL}/api/orders/my-orders`, {
+        params: selectedTable ? { tableNumber: selectedTable } : undefined,
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+
+      const list = Array.isArray(res.data) ? res.data : [];
+      const filteredOrders = selectedTable
+        ? list.filter((order) => String(order.tableNumber) === String(selectedTable))
+        : list;
+
+      setCartItems(filteredOrders);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      toast({
+        title: "Could not load orders",
+        description: "Please try refreshing in a moment.",
+        variant: "error",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedTable, token, toast]);
 
   useEffect(() => {
-    fetchUserOrders()
-  }, [])
+    fetchUserOrders();
+  }, [fetchUserOrders]);
 
-  // Fetch user-specific orders
-  const fetchUserOrders = async () => {
-    setLoading(true)
-    try {
-      const token = localStorage.getItem("token")
-      const selectedTable = localStorage.getItem("tableNumber") // 👈 get the selected table number
-  
-      const res = await axios.get("https://back-end-res-6emf.onrender.com/api/orders/my-orders", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-  
-      // ✅ Filter orders for the selected table number
-      const filteredOrders = res.data.filter(
-        (order) => order.tableNumber == selectedTable
-      )
-  
-      setCartItems(filteredOrders)
-    } catch (error) {
-      console.error("Error fetching orders:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
-  
-
-  // Handle Order Cancellation
   const handleCancelOrder = async (orderId) => {
+    setCancellingId(orderId);
     try {
-      const token = localStorage.getItem("token")
+      await axios.delete(`${API_BASE_URL}/api/orders/cancel-order/${orderId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
 
-      await axios.delete(`https://back-end-res-6emf.onrender.com/api/orders/cancel-order/${orderId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      // Remove the cancelled order from state
-      setCartItems((prevItems) => prevItems.filter((item) => item._id !== orderId))
-      alert("Order cancelled successfully!")
+      setCartItems((prev) => prev.filter((item) => item._id !== orderId));
+      window.dispatchEvent(new Event("orders-updated"));
+      toast({
+        title: "Order cancelled",
+        description: "The item was removed from your table orders.",
+        variant: "success",
+      });
     } catch (error) {
-      console.error("Error cancelling order:", error)
-      alert("Failed to cancel order.")
+      console.error("Error cancelling order:", error);
+      toast({
+        title: "Cancellation failed",
+        description: "Could not cancel order. Please try again.",
+        variant: "error",
+      });
+    } finally {
+      setCancellingId(null);
     }
-  }
+  };
 
-  // Format Date
-  const formatOrderDate = (date) => format(new Date(date), "PPP 'at' p")
+  const grandTotal = useMemo(
+    () => cartItems.reduce((sum, item) => sum + (Number(item.totalPrice) || 0), 0),
+    [cartItems]
+  );
+
+  const formatOrderDate = (date) => {
+    try {
+      return format(new Date(date), "PPP 'at' p");
+    } catch {
+      return "";
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="border-b bg-white shadow-sm sticky top-0 z-10">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/Home" className="flex items-center gap-2 text-[#122348] font-semibold hover:text-[#ff3131]">
-            <ArrowLeft className="h-5 w-5" /> Back to Menu
+    <div className="min-h-screen bg-slate-50">
+      <nav className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur-md shadow-xs">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
+          <Link
+            to="/Home"
+            className="flex items-center gap-2 font-semibold text-[#122348] transition-colors hover:text-[#ff3131]"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            Back to Menu
           </Link>
-          <div className="flex items-center gap-2 text-[#122348] font-semibold">
-            <ShoppingCart className="h-5 w-5" /> Your Orders
+          <div className="flex items-center gap-2 font-semibold text-[#122348]">
+            <ShoppingCart className="h-5 w-5 text-[#ff3131]" />
+            <span>Your Orders</span>
           </div>
         </div>
       </nav>
 
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="flex items-center justify-between mb-6">
-        <div>
-  <h1 className="text-3xl font-bold text-[#122348]">Your Orders</h1>
-  <p className="text-sm text-gray-500 mt-1">
-    Showing orders for <span className="font-semibold text-[#122348]">Table {localStorage.getItem("tableNumber")}</span>
-  </p>
-</div>
+      <main className="mx-auto max-w-4xl px-4 py-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-extrabold text-[#122348]">Your Orders</h1>
+            <p className="mt-1 text-sm text-slate-500">
+              {selectedTable ? (
+                <>
+                  Showing active orders for{" "}
+                  <span className="font-semibold text-[#122348]">Table {selectedTable}</span>
+                </>
+              ) : (
+                "No table selected — please sign in first."
+              )}
+            </p>
+          </div>
 
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={fetchUserOrders}
+            disabled={loading}
+            className="gap-2 bg-white"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
         </div>
 
+        {/* Summary Bar */}
+        {!loading && cartItems.length > 0 && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#122348] to-[#1a3266] p-5 text-white shadow-md">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Table {selectedTable} Summary
+              </p>
+              <p className="mt-0.5 text-lg font-bold">
+                {cartItems.length} {cartItems.length === 1 ? "order" : "orders"} placed
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-slate-300">Grand Total</p>
+              <p className="text-2xl font-extrabold text-[#ff5733]">₹{grandTotal}</p>
+            </div>
+          </div>
+        )}
+
         {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#ff3131]"></div>
+          <div className="flex h-64 items-center justify-center">
+            <div className="h-12 w-12 animate-spin rounded-full border-t-2 border-b-2 border-[#ff3131]" />
           </div>
         ) : cartItems.length === 0 ? (
-          <Card className="text-center shadow-md border-0">
+          <Card className="border-0 text-center shadow-md">
             <CardHeader>
-              <Info className="w-16 h-16 text-[#122348]/30 mx-auto" />
-              <h3 className="text-xl font-medium text-[#122348] mt-4">No orders found</h3>
+              <Info className="mx-auto h-14 w-14 text-[#122348]/30" />
+              <h3 className="mt-4 text-xl font-semibold text-[#122348]">No orders yet</h3>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-500 mb-6">Your orders will appear here after purchase.</p>
+              <p className="text-slate-500">
+                Items you order for your table will appear here.
+              </p>
             </CardContent>
             <CardFooter className="flex justify-center pb-6">
-              <Link to="/">
-                <Button className="bg-[#ff3131] hover:bg-[#ff3131]/90 text-white">Browse Menu</Button>
+              <Link to="/Home">
+                <Button className="bg-[#ff3131] text-white hover:bg-[#e62c2c]">
+                  Browse Menu
+                </Button>
               </Link>
             </CardFooter>
           </Card>
         ) : (
           <div className="grid gap-4">
             {cartItems.map((order) => (
-              <Card key={order._id} className="overflow-hidden border-0 shadow-md">
-                <CardHeader className="bg-gradient-to-r from-[#122348] to-[#1a3266] text-white p-4">
-                  <div className="flex justify-between items-center">
+              <Card key={order._id} className="overflow-hidden border border-slate-200/80 shadow-sm">
+                <CardHeader className="bg-slate-900 p-4 text-white">
+                  <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <CheckCircle className="h-5 w-5 text-[#ff3131]" />
+                      <CheckCircle className="h-5 w-5 shrink-0 text-emerald-400" />
                       <div>
                         <h3 className="text-lg font-semibold">
-                          {order.foodName ? order.foodName : `Order #${order._id.slice(-6)}`}
+                          {order.foodName || `Order #${order._id.slice(-6)}`}
                         </h3>
-                        <div className="flex items-center text-xs text-gray-300 mt-1">
-                          <Clock className="h-3 w-3 mr-1" />
-                          {formatOrderDate(order.createdAt)}
-                        </div>
+                        {order.createdAt && (
+                          <div className="mt-0.5 flex items-center text-xs text-slate-300">
+                            <Clock className="mr-1 h-3 w-3" />
+                            {formatOrderDate(order.createdAt)}
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <span className="text-lg font-bold bg-white/10 px-3 py-1 rounded-full">₹{order.totalPrice}</span>
+                    <span className="rounded-full bg-white/10 px-3.5 py-1 text-lg font-bold">
+                      ₹{order.totalPrice}
+                    </span>
                   </div>
                 </CardHeader>
-                <CardContent className="p-4">
-                  <div className="flex flex-col md:flex-row gap-4">
-                    <div className="flex-1">
-                      <h4 className="text-sm font-semibold text-[#122348] uppercase mb-2">Order Details</h4>
-                      <div className="flex justify-between text-sm mb-2">
-                        <span className="text-gray-600">Base Price:</span>
-                        <span className="font-medium">₹{order.basePrice}</span>
-                      </div>
 
-                      {/* Table Number */}
-                      <div className="flex justify-between text-sm mb-2">
-                        <span className="text-gray-600">Table Number:</span>
-                        <span className="font-medium">{order.tableNumber}</span> {/* ✅ Display tableNumber */}
+                <CardContent className="p-4 sm:p-5">
+                  <div className="grid gap-3 text-sm sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Base Price:</span>
+                        <span className="font-medium text-[#122348]">₹{order.basePrice}</span>
                       </div>
-
-                      {/* Special Instructions */}
-                      {order.specialInstructions && (
-                        <div className="mt-3 bg-amber-50 p-3 rounded-md border border-amber-100">
-                          <h5 className="text-xs font-semibold text-amber-800 mb-1">SPECIAL INSTRUCTIONS</h5>
-                          <p className="text-sm text-amber-700">{order.specialInstructions}</p>
-                        </div>
-                      )}
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Table Number:</span>
+                        <span className="font-medium text-[#122348]">{order.tableNumber}</span>
+                      </div>
                     </div>
 
-                    {/* Add-ons section */}
                     {order.addOns && order.addOns.length > 0 && (
-                      <div className="md:w-1/2 border-t md:border-t-0 md:border-l border-gray-200 md:pl-4 pt-3 md:pt-0">
-                        <h4 className="text-sm font-semibold text-[#122348] uppercase mb-2">Add-ons</h4>
-                        <ScrollArea className="h-24 w-full">
-                          <div className="pr-4">
-                            {order.addOns.map((item, index) => (
-                              <div
-                                key={index}
-                                className="flex justify-between text-sm py-1.5 border-b border-gray-100 last:border-0"
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="font-medium text-gray-800">{item.name}</span>
-                                  <Badge variant="outline" className="text-xs bg-gray-100 text-gray-600">
-                                    x{item.quantity}
-                                  </Badge>
-                                </div>
-                                <span className="text-gray-600">₹{item.price * item.quantity}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </ScrollArea>
+                      <div>
+                        <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                          Add-ons
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {order.addOns.map((addon, idx) => (
+                            <Badge key={idx} variant="secondary" className="text-xs">
+                              {addon.name} × {addon.quantity} (+₹{addon.price * addon.quantity})
+                            </Badge>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
+
+                  {order.specialInstructions && (
+                    <>
+                      <Separator className="my-3" />
+                      <p className="text-xs text-slate-600">
+                        <span className="font-semibold text-[#122348]">Note:</span>{" "}
+                        {order.specialInstructions}
+                      </p>
+                    </>
+                  )}
                 </CardContent>
-                <Separator />
-                <CardFooter className="p-4 flex justify-between items-center">
-                  <div className="text-sm text-gray-500">
-                    Order ID: <span className="font-mono">{order._id?.slice(-8)}</span>
-                  </div>
+
+                <CardFooter className="flex justify-end border-t border-slate-100 bg-slate-50 px-4 py-3">
                   <Button
+                    type="button"
                     variant="destructive"
                     size="sm"
-                    className="bg-red-500 hover:bg-red-600 text-white"
+                    disabled={cancellingId === order._id}
                     onClick={() => handleCancelOrder(order._id)}
+                    className="gap-1.5"
                   >
-                    <X className="h-4 w-4 mr-1" /> Cancel Order
+                    <X className="h-4 w-4" />
+                    {cancellingId === order._id ? "Cancelling..." : "Cancel Order"}
                   </Button>
                 </CardFooter>
               </Card>
@@ -203,7 +263,7 @@ const CartPage = () => {
         )}
       </main>
     </div>
-  )
-}
+  );
+};
 
-export default CartPage
+export default CartPage;

@@ -2,45 +2,58 @@
 
 import { useState } from "react";
 import bgimg from "../assets/loginbg.jpg";
+import logo from "../assets/logo.jpg";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../data/categories";
 
 const Login = () => {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
-  const [tableNumber, setTableNumber] = useState(""); // State for table number
+  const [tableNumber, setTableNumber] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [status, setStatus] = useState({ type: "", message: "" });
   const navigate = useNavigate();
 
-  // Handle Login or Signup
+  const existingToken = localStorage.getItem("token");
+  const existingTable = localStorage.getItem("tableNumber");
+
   const handleLoginOrSignup = async (e) => {
     e.preventDefault();
-    setError("");
+    setStatus({ type: "", message: "" });
 
-    if (!name || !password || !tableNumber) {
-      setError("Please enter your name, password, and table number");
+    if (!name.trim() || !password.trim() || !tableNumber.trim()) {
+      setStatus({
+        type: "error",
+        message: "Please enter your name, phone number, and table number.",
+      });
       return;
     }
 
     setIsLoading(true);
 
     try {
-      const response = await fetch("https://back-end-res-6emf.onrender.com/api/auth", {
+      const response = await fetch(`${API_BASE_URL}/api/auth`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, password, tableNumber }),
+        body: JSON.stringify({
+          name: name.trim(),
+          password: password.trim(),
+          tableNumber: tableNumber.trim(),
+        }),
       });
 
       let data;
       try {
         data = await response.json();
-      } catch (jsonError) {
-        throw new Error("Invalid JSON response from server.");
+      } catch {
+        throw new Error("Invalid response from server.");
       }
 
       if (response.status === 201) {
-        // ✅ Show success message if user is newly registered
-        setError("✅ You have registered successfully. Enter details again to login.");
+        setStatus({
+          type: "success",
+          message: "Registered successfully! Submit again to sign in to your table.",
+        });
         return;
       }
 
@@ -50,126 +63,139 @@ const Login = () => {
 
       if (data.token) {
         localStorage.setItem("token", data.token);
-        localStorage.setItem("tableNumber", tableNumber); // ✅ Store table number only after successful login
-        console.log("✅ Token stored:", data.token);
-        navigate(`/home?table=${tableNumber}`);
+        localStorage.setItem("tableNumber", tableNumber.trim());
+        navigate(`/Home?table=${encodeURIComponent(tableNumber.trim())}`);
       } else {
         throw new Error("Login failed: No token received.");
       }
     } catch (error) {
-      console.error("❌ Error:", error);
-      setError(error.message || "Server error. Try again later.");
+      console.error("Login error:", error);
+      setStatus({
+        type: "error",
+        message: error.message || "Server error. Please try again in a moment.",
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden flex items-center justify-center">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden px-4 py-8">
       {/* Background Image with Overlay */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${bgimg})` }}
       >
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-black/70 to-slate-900/80 backdrop-blur-[3px]" />
       </div>
 
-      {/* Content */}
-      <div className="relative z-10 w-full max-w-sm px-4 animate-fade-in-up">
-        <div className="rounded-2xl overflow-hidden backdrop-blur-xl bg-white/10 shadow-2xl transform hover:scale-[1.01] transition-transform duration-300">
+      {/* Unified Frosted Glass Card */}
+      <div className="relative z-10 w-full max-w-md animate-fade-in-up">
+        <div className="rounded-3xl border border-white/15 bg-slate-950/65 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           {/* Header */}
-          <div className="p-6 text-center">
-            <h1 className="text-3xl font-bold tracking-tight text-white mb-2">Welcome to Crave Corner</h1>
-            <p className="text-gray-300 text-sm">Sign in to continue to your delicious journey</p>
+          <div className="text-center">
+            <img
+              src={logo}
+              alt="Crave Corner"
+              className="mx-auto mb-4 h-16 w-16 rounded-2xl border border-white/20 object-cover shadow-lg"
+            />
+            <h1 className="text-3xl font-extrabold tracking-tight text-white">
+              Welcome to <span className="text-[#ff5733]">Crave Corner</span>
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-300">
+              Check in with your table number to browse &amp; order
+            </p>
           </div>
+
+          {/* Quick Resume Session */}
+          {existingToken && existingTable && (
+            <button
+              type="button"
+              onClick={() => navigate(`/Home?table=${encodeURIComponent(existingTable)}`)}
+              className="mt-5 w-full rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-sm font-medium text-emerald-200 transition hover:bg-emerald-500/25"
+            >
+              Continue as Table {existingTable} →
+            </button>
+          )}
+
+          {/* Status Banner */}
+          {status.message && (
+            <div
+              role="alert"
+              className={`mt-5 rounded-xl border px-4 py-3 text-sm font-medium ${
+                status.type === "success"
+                  ? "border-emerald-400/30 bg-emerald-500/20 text-emerald-100"
+                  : "border-red-400/30 bg-red-500/20 text-red-100"
+              }`}
+            >
+              {status.message}
+            </div>
+          )}
 
           {/* Form */}
-          <div className="bg-white/20 p-6 backdrop-blur-sm">
-            {/* Error Message */}
-            {error && (
-              <div className="mb-4 p-3 bg-red-500/80 text-white rounded-lg text-sm animate-shake">{error}</div>
-            )}
+          <form onSubmit={handleLoginOrSignup} className="mt-6 space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="login-name" className="block text-xs font-semibold uppercase tracking-wider text-slate-200">
+                Name
+              </label>
+              <input
+                id="login-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Enter your name"
+                className="h-11 w-full rounded-xl border border-white/15 bg-white/10 px-4 text-sm text-white placeholder-slate-400 outline-none transition focus:border-[#ff5733] focus:bg-white/15 focus:ring-2 focus:ring-[#ff5733]/30"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
 
-            <form onSubmit={handleLoginOrSignup} className="space-y-5">
-              {/* Name Input */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-white">Name</label>
-                <input
-                  type="text"
-                  placeholder="Enter Your Name"
-                  className="w-full h-10 px-4 bg-white/20 text-white placeholder-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#ff3131] transition-all duration-200"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
+            <div className="space-y-1.5">
+              <label htmlFor="login-phone" className="block text-xs font-semibold uppercase tracking-wider text-slate-200">
+                Phone Number
+              </label>
+              <input
+                id="login-phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="Enter your phone number"
+                className="h-11 w-full rounded-xl border border-white/15 bg-white/10 px-4 text-sm text-white placeholder-slate-400 outline-none transition focus:border-[#ff5733] focus:bg-white/15 focus:ring-2 focus:ring-[#ff5733]/30"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
 
-              {/* Password Input */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-white">Phone number</label>
-                <input
-                  type="password"
-                  placeholder="Enter Your Phone number"
-                  className="w-full h-10 px-4 bg-white/20 text-white placeholder-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#ff3131] transition-all duration-200"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
+            <div className="space-y-1.5">
+              <label htmlFor="login-table" className="block text-xs font-semibold uppercase tracking-wider text-slate-200">
+                Table Number
+              </label>
+              <input
+                id="login-table"
+                type="number"
+                min="1"
+                inputMode="numeric"
+                placeholder="e.g. 5"
+                className="h-11 w-full rounded-xl border border-white/15 bg-white/10 px-4 text-sm text-white placeholder-slate-400 outline-none transition focus:border-[#ff5733] focus:bg-white/15 focus:ring-2 focus:ring-[#ff5733]/30"
+                value={tableNumber}
+                onChange={(e) => setTableNumber(e.target.value)}
+                required
+              />
+            </div>
 
-              {/* Table Number Input */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-white">Table Number</label>
-                <input
-                  type="number"
-                  placeholder="Enter Table Number"
-                  className="w-full h-10 px-4 bg-white/20 text-white placeholder-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#ff3131] transition-all duration-200"
-                  value={tableNumber}
-                  onChange={(e) => setTableNumber(e.target.value)} // Update state on input change
-                  required
-                />
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                className={`w-full h-10 bg-gradient-to-r from-[#ff3131] to-[#ff5733] text-white font-semibold rounded-lg transition-all duration-300 ${
-                  isLoading
-                    ? "opacity-70 cursor-not-allowed"
-                    : "hover:from-[#e62c2c] hover:to-[#e64e2e] active:scale-[0.98] hover:shadow-lg"
-                }`}
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <span className="flex items-center justify-center">
-                    <svg
-                      className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                    Processing...
-                  </span>
-                ) : (
-                  "Sign Up / Login"
-                )}
-              </button>
-            </form>
-          </div>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className={`mt-2 h-11 w-full rounded-xl bg-gradient-to-r from-[#ff3131] to-[#ff5733] text-sm font-bold text-white shadow-lg shadow-[#ff3131]/25 transition-all duration-200 ${
+                isLoading
+                  ? "cursor-not-allowed opacity-70"
+                  : "hover:from-[#e62c2c] hover:to-[#e64e2e] active:scale-[0.99]"
+              }`}
+            >
+              {isLoading ? "Signing in..." : "Continue to Menu"}
+            </button>
+          </form>
         </div>
       </div>
     </div>

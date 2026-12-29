@@ -1,17 +1,13 @@
-
-import './App.css';
-
-import Routes from './components/Routes';
+import "./App.css";
+import Routes from "./components/Routes";
+import { ToastProvider } from "./components/ToastProvider";
 
 function App() {
-  return(
-    <div>
-    <Routes/>
-      
-    </div>
-  )
+  return (
+    <ToastProvider>
+      <Routes />
+    </ToastProvider>
+  );
 }
 
- 
-
-export default App
+export default App;

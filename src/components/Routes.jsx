@@ -1,84 +1,105 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Link } from "react-router-dom";
 import Home from "./Home";
 import Dessert from "./Dessert";
-import Biriyani from "./Biriyani";
-import Nav from './Nav';
+import Nav from "./Nav";
 import Footer from "./Footer";
 import Login from "./Login";
 import Cart from "./Maincart";
-import Dosa from "./Dosa";
-import Noodles from "./Noodles"; // Fixed typo: removed trailing space
-import Momos from "./Momos";
 import Support from "./Support";
-import FriedRiceMenu from "./FriedRice";
-import DosaMenu from "./Dosa";
-import PastaMenu from "./Pasta";
-import BurgerMenu from "./Burger";
-import IdliMenu from "./Idli";
-import NaanMenu from "./Naan";
-import RollMenu from "./Roll";
-import PizzaMenu from "./Pizza";
-import SandwichMenu from "./Sandwich";
-import CakeMenu from "./Cake";
-import IceCreamMenu from "./Icecream";
-import CookiesMenu from "./Cookies";
-import PieMenu from "./Pie";
-import BrownieMenu from "./Brownies";
-import DoughnutMenu from "./Doughnuts";
-import FriedDessertsMenu from "./FriedDesserts";
-import PuddingMenu from "./Pudding";
-import PastriesMenu from "./Pastry";
-import GulabJamunMenu from "./GulabJamun";
-import JalebiMenu from "./Jalebi";
-import HalwaMenu from "./Halwa";
+import CategoryMenu from "./CategoryMenu";
+import { CATEGORIES } from "../data/categories";
 
-// 404 Error Page
 function Error404() {
   return (
-    <div style={{ padding: "2rem", textAlign: "center" }}>
-      <h1>404 - Page Not Found</h1>
-      <p>The requested page does not exist.</p>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
+      <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#ff3131]">
+        404 Error
+      </span>
+      <h1 className="mt-4 text-4xl font-extrabold text-[#122348]">Page Not Found</h1>
+      <p className="mt-2 max-w-md text-slate-600">
+        The page you requested doesn't exist or may have moved.
+      </p>
+      <div className="mt-6 flex gap-3">
+        <Link
+          to="/Home"
+          className="rounded-xl bg-[#122348] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1a3266]"
+        >
+          Go to Menu
+        </Link>
+        <Link
+          to="/"
+          className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-[#122348] transition hover:bg-slate-100"
+        >
+          Sign In
+        </Link>
+      </div>
     </div>
   );
 }
 
-function App() {
+function AppRoutes() {
   return (
     <Routes>
       {/* Root */}
       <Route path="/" element={<Login />} />
 
-      {/* Home Routes */}
-      <Route path="/Home" element={<><Nav /><Home /><Footer /></>} />
-      <Route path="/Home/Biriyani" element={<><Nav /><Biriyani /></>} />
-      <Route path="/Home/Dosa" element={<><Nav /><DosaMenu /></>} />
-      <Route path="/Home/Noodles" element={<><Nav /><Noodles /></>} />
-      <Route path="/Home/Momos" element={<><Nav /><Momos /></>} />
-      <Route path="/Home/Cart" element={<><Cart /></>} />
-      <Route path="/Home/Support" element={<><Nav /><Support /></>} />
-      <Route path="/Home/Friedrice" element={<><Nav /><FriedRiceMenu /></>} />
-      <Route path="/Home/Pasta" element={<><Nav /><PastaMenu /></>} />
-      <Route path="/Home/Burger" element={<><Nav /><BurgerMenu /></>} />
-      <Route path="/Home/Idli" element={<><Nav /><IdliMenu /></>} />
-      <Route path="/Home/Naan" element={<><Nav /><NaanMenu /></>} />
-      <Route path="/Home/Roll" element={<><Nav /><RollMenu /></>} />
-      <Route path="/Home/Pizza" element={<><Nav /><PizzaMenu /></>} />
-      <Route path="/Home/Sandwich" element={<><Nav /><SandwichMenu /></>} /> {/* Fixed typo */}
+      {/* Main & Utility Routes */}
+      <Route
+        path="/Home"
+        element={
+          <>
+            <Nav />
+            <Home />
+            <Footer />
+          </>
+        }
+      />
+      <Route path="/Home/Cart" element={<Cart />} />
+      <Route
+        path="/Home/Support"
+        element={
+          <>
+            <Nav />
+            <Support />
+            <Footer />
+          </>
+        }
+      />
+      <Route
+        path="/Desserts"
+        element={
+          <>
+            <Nav />
+            <Dessert />
+            <Footer />
+          </>
+        }
+      />
 
-      {/* Dessert Routes */}
-      <Route path="/Desserts" element={<><Nav /><Dessert /><Footer /></>} />
-      <Route path="/Desserts/Cake" element={<><Nav /><CakeMenu /></>} />
-      <Route path="/Desserts/Icecream" element={<><Nav /><IceCreamMenu /></>} />
-      <Route path="/Desserts/Cookies" element={<><Nav /><CookiesMenu /></>} />
-      <Route path="/Desserts/Pie" element={<><Nav /><PieMenu /></>} />
-      <Route path="/Desserts/Brownie" element={<><Nav /><BrownieMenu /></>} />
-      <Route path="/Desserts/Doughnuts" element={<><Nav /><DoughnutMenu /></>} />
-      <Route path="/Desserts/FriedDesserts" element={<><Nav /><FriedDessertsMenu /></>} />
-      <Route path="/Desserts/Pudding" element={<><Nav /><PuddingMenu /></>} />
-      <Route path="/Desserts/Pastries" element={<><Nav /><PastriesMenu /></>} />
-      <Route path="/Desserts/GulabJamun" element={<><Nav /><GulabJamunMenu /></>} />
-      <Route path="/Desserts/Jalebi" element={<><Nav /><JalebiMenu /></>} />
-      <Route path="/Desserts/Halwa" element={<><Nav /><HalwaMenu /></>} />
+      {/* Dynamic Category Route */}
+      <Route
+        path="/menu/:category"
+        element={
+          <>
+            <Nav />
+            <CategoryMenu />
+          </>
+        }
+      />
+
+      {/* Legacy Category Routes (all powered by CategoryMenu) */}
+      {CATEGORIES.map((cat) => (
+        <Route
+          key={cat.path}
+          path={cat.path}
+          element={
+            <>
+              <Nav />
+              <CategoryMenu categorySlug={cat.slug} />
+            </>
+          }
+        />
+      ))}
 
       {/* 404 Fallback */}
       <Route path="*" element={<Error404 />} />
@@ -86,4 +107,4 @@ function App() {
   );
 }
 
-export default App;
+export default AppRoutes;

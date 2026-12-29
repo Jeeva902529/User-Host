@@ -1,110 +1,208 @@
-import noodles from '../assets/noodles.jpg';
-import dosa from '../assets/dosa.jpg';
-import momos from '../assets/momos.jpg';
-import friedrice from '../assets/friedrice.jpg';
-import biryani from '../assets/biryani.jpg';
-import pasta from '../assets/pasta.jpg';
-import burger from '../assets/burger.jpg';
-import idli from '../assets/idli.jpg';
-import naan from '../assets/naan.jpg';
-import roll from '../assets/roll.jpg';
-import pizza from '../assets/pizza.jpg';
-import sandwich from '../assets/sandwich.jpg';
-import cake from '../assets/cake.jpg';
-import icecream from '../assets/icecream.jpg';
-import cookies from '../assets/cookies.jpg';
-import pie from '../assets/pie.jpg';
-import brownies from '../assets/brownies.jpg';
-import Doughnuts from '../assets/Doughnuts.jpg';
-import FriedDesserts from '../assets/FriedDesserts.jpg';
-import dessertVariety from '../assets/more.jpg';
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Search, Sparkles, ArrowRight } from "lucide-react";
+import { MAIN_CATEGORIES, DESSERT_CATEGORIES, CATEGORIES } from "../data/categories";
+import dessertVariety from "../assets/more.jpg";
 
 function Menu() {
-    const menuItems = [
-        { name: 'Noodles', image: noodles, path: '/Home/Noodles' },
-        { name: 'Momos', image: momos, path: '/Home/Momos' },
-        { name: 'Biryani', image: biryani, path: '/Home/Biriyani' },
-        { name: 'Fried Rice', image: friedrice, path: '/Home/Friedrice' },
-        { name: 'Dosa', image: dosa, path: '/Home/Dosa' },
-        { name: 'Pasta', image: pasta, path: '/Home/Pasta' },
-        { name: 'Burger', image: burger, path: '/Home/Burger' },
-        { name: 'Idli', image: idli, path: '/Home/Idli' },
-        { name: 'Naan', image: naan, path: '/Home/Naan' },
-        { name: 'Roll', image: roll, path: '/Home/Roll' },
-        { name: 'Pizza', image: pizza, path: '/Home/Pizza' },
-        { name: 'Sandwich', image: sandwich, path: '/Home/Sandwich' },
-    ];
+  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState("all"); // all | main | dessert
 
-    const desserts = [
-        { name: 'Cake', image: cake, path: '/desserts/cake' },
-        { name: 'Ice Cream', image: icecream, path: '/desserts/Icecream' },
-        { name: 'Cookies', image: cookies, path: '/desserts/Cookies' },
-        { name: 'Pie', image: pie, path: '/desserts/Pie' },
-        { name: 'Brownies', image: brownies, path: '/desserts/Brownie' },
-        { name: 'Doughnuts', image: Doughnuts, path: '/desserts/doughnuts' },
-        { name: 'Fried Desserts', image: FriedDesserts, path: '/desserts/FriedDesserts' },
-        { name: 'More', image: dessertVariety, path: '/desserts' },
-    ];
+  const featuredDesserts = useMemo(() => DESSERT_CATEGORIES.slice(0, 7), []);
 
-    return (
-        <div className="bg-white">
-            <div className="bg-white min-h-screen py-8 px-6">
-                {/* Welcome Section */}
-                <div className="relative w-full max-w-5xl mx-auto mt-10">
-                    <div className="absolute inset-0 transform -skew-y-3 bg-[#ff3131]"></div>
-                    <div className="relative bg-[#122348] text-center py-8 px-4">
-                        <h1 className="text-4xl font-bold text-[#ff3131]">Welcome to <span className="text-white">Crave Corner</span></h1>
-                        <p className="text-2xl font-bold text-white mt-4">Crave. Savor. Repeat.</p>
-                    </div>
-                </div>
-
-                {/* Menu Section */}
-                <div className="mt-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <h1 className="text-3xl mt-20 font-bold text-[#ff3131] mb-4">ME<span className="text-[#122348]">NU</span></h1>
-                    <p className="text-[#122348] mb-10 text-lg">Explore our delicious menu featuring a variety of mouthwatering dishes that will satisfy your cravings.</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-13 place-items-center">
-                        {menuItems.map((item, index) => (
-                            <a key={index} href={item.path} className="relative group">
-                                <img
-                                    src={item.image}
-                                    alt={item.name}
-                                    className="w-40 h-40 object-cover rounded-lg shadow-lg transition-transform transform hover:scale-105"
-                                />
-                                <div className="absolute -top-5 -right-7 w-25 bg-[#122348] text-white text-sm sm:text-md font-semibold italic px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-md">
-                                    <center>{item.name}</center>
-                                </div>
-                            </a>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Desserts Section */}
-                <div className="mt-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <h1 className="text-3xl mt-20 font-bold text-[#ff3131] mb-4">
-                        DESS<span className="text-[#122348]">ERTS</span>
-                    </h1>
-                    <p className="text-[#122348] mb-10 text-lg">
-                        Indulge in our delightful desserts, crafted to satisfy your sweet cravings.
-                    </p>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 place-items-center">
-                        {desserts.map((item, index) => (
-                            <a key={index} href={item.path} className="relative group">
-                                <img
-                                    src={item.image}
-                                    alt={item.name}
-                                    className="w-40 h-40 object-cover rounded-lg shadow-lg transition-transform transform hover:scale-105"
-                                />
-                                <div className="absolute -top-5 -right-7 w-25 bg-[#122348] text-white text-sm sm:text-md font-semibold italic px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-md">
-                                    <center>{item.name}</center>
-                                </div>
-                            </a>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
+  const searchResults = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return [];
+    return CATEGORIES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.subtitle.toLowerCase().includes(q) ||
+        c.badge.toLowerCase().includes(q)
     );
+  }, [search]);
+
+  const showMain = activeTab === "all" || activeTab === "main";
+  const showDesserts = activeTab === "all" || activeTab === "dessert";
+
+  return (
+    <div className="min-h-screen bg-slate-50 pb-16">
+      {/* Hero Banner */}
+      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#122348] via-[#182d5c] to-[#0f172a] px-6 py-10 text-white shadow-xl sm:px-10 sm:py-12">
+          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#ff3131]/25 blur-3xl" />
+          <div className="absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-[#ff5733]/20 blur-3xl" />
+
+          <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                Freshly Prepared to Order
+              </span>
+              <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl">
+                Welcome to <span className="text-[#ff5733]">Crave Corner</span>
+              </h1>
+              <p className="mt-2 text-base text-slate-300 sm:text-lg">
+                Crave. Savor. Repeat. Pick a category below to customize your dishes.
+              </p>
+            </div>
+
+            {/* Search & Section Filter */}
+            <div className="w-full max-w-md space-y-3">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search categories (e.g. Pizza, Biryani, Cake)..."
+                  className="h-11 w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-4 text-sm text-white placeholder-slate-300 backdrop-blur-md outline-none focus:border-[#ff5733] focus:bg-white/15"
+                />
+              </div>
+
+              <div className="flex gap-2 text-xs font-semibold">
+                {[
+                  { id: "all", label: "All Categories" },
+                  { id: "main", label: "Main Course" },
+                  { id: "dessert", label: "Desserts" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`rounded-lg px-3 py-1.5 transition ${
+                      activeTab === tab.id
+                        ? "bg-[#ff3131] text-white shadow-sm"
+                        : "bg-white/10 text-slate-200 hover:bg-white/20"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {search.trim() ? (
+          <section className="mt-10">
+            <h2 className="text-xl font-bold text-[#122348]">
+              Search Results ({searchResults.length})
+            </h2>
+            {searchResults.length === 0 ? (
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500">
+                No categories match "{search}".
+              </div>
+            ) : (
+              <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 sm:gap-6">
+                {searchResults.map((item) => (
+                  <CategoryCard key={item.slug} item={item} />
+                ))}
+              </div>
+            )}
+          </section>
+        ) : (
+          <>
+            {showMain && (
+              <section className="mt-12">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <h2 className="text-2xl font-extrabold tracking-tight text-[#122348] sm:text-3xl">
+                      <span className="text-[#ff3131]">ME</span>NU
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-600 sm:text-base">
+                      Explore our savory favorites crafted fresh in the kitchen.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 sm:gap-6">
+                  {MAIN_CATEGORIES.map((item) => (
+                    <CategoryCard key={item.slug} item={item} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {showDesserts && (
+              <section className="mt-14">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <h2 className="text-2xl font-extrabold tracking-tight text-[#122348] sm:text-3xl">
+                      <span className="text-[#ff3131]">DESS</span>ERTS
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-600 sm:text-base">
+                      Sweet treats and warm classics to finish your meal.
+                    </p>
+                  </div>
+                  <Link
+                    to="/Desserts"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-[#ff3131] hover:underline"
+                  >
+                    View all 12 <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 sm:gap-6">
+                  {featuredDesserts.map((item) => (
+                    <CategoryCard key={item.slug} item={item} />
+                  ))}
+                  <Link
+                    to="/Desserts"
+                    className="group relative aspect-square overflow-hidden rounded-2xl bg-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  >
+                    <img
+                      src={dessertVariety}
+                      alt="More Desserts"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-4">
+                      <span className="inline-block rounded-full bg-[#ff3131] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                        +5 More
+                      </span>
+                      <h3 className="mt-1.5 flex items-center justify-between text-lg font-bold text-white">
+                        All Desserts
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </h3>
+                    </div>
+                  </Link>
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CategoryCard({ item }) {
+  return (
+    <Link
+      to={item.path}
+      className="group relative aspect-square overflow-hidden rounded-2xl bg-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+    >
+      <img
+        src={item.image}
+        alt={item.name}
+        loading="lazy"
+        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 p-4">
+        <span className="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-100 backdrop-blur-sm">
+          {item.badge}
+        </span>
+        <h3 className="mt-1.5 flex items-center justify-between text-base font-bold text-white sm:text-lg">
+          {item.name}
+          <ArrowRight className="h-4 w-4 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
+        </h3>
+      </div>
+    </Link>
+  );
 }
 
 export default Menu;
