@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Menu, X, ShoppingCart, LogOut, Home, Headphones, UtensilsCrossed } from "lucide-react";
 import logo from "../assets/logo.jpg";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { motion, useScroll, useSpring } from "framer-motion";
 import axios from "axios";
 import { API_BASE_URL } from "../data/categories";
 
@@ -13,6 +14,13 @@ const Navbar = () => {
   const [orderCount, setOrderCount] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   const tableNumber = localStorage.getItem("tableNumber");
   const token = localStorage.getItem("token");
@@ -64,25 +72,27 @@ const Navbar = () => {
 
   return (
     <nav
-      className={`sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md transition-shadow duration-300 ${
-        scrolled ? "shadow-md" : "shadow-xs"
+      className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+        scrolled
+          ? "border-white/15 bg-[#070a10]/90 shadow-2xl shadow-black/40 backdrop-blur-xl"
+          : "border-white/10 bg-[#070a10]/80 backdrop-blur-lg"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
-          <Link to="/Home" className="flex items-center gap-2.5 group">
+          <Link to="/Home" className="group flex items-center gap-2.5">
             <img
-              className="h-10 w-10 rounded-xl border border-slate-200 bg-white object-contain p-0.5 shadow-xs transition-transform duration-200 group-hover:scale-105"
+              className="h-10 w-10 rounded-xl border border-white/15 bg-white object-contain p-0.5 shadow-md transition-transform duration-300 group-hover:scale-105"
               src={logo}
               alt="Crave Corner Logo"
             />
-            <span className="text-lg font-extrabold tracking-tight text-[#122348]">
-              Crave <span className="text-[#ff3131]">Corner</span>
+            <span className="text-lg font-extrabold tracking-tight text-white">
+              Crave <span className="text-[#ff5733]">Corner</span>
             </span>
           </Link>
 
           {tableNumber && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
               <UtensilsCrossed className="h-3.5 w-3.5" />
               Table {tableNumber}
             </span>
@@ -113,7 +123,7 @@ const Navbar = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="ml-2 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ff3131] to-[#ff5733] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-[#e62c2c] hover:to-[#e64e2e]"
+            className="ml-2 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ff3131] to-[#ff5733] px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-[#ff3131]/20 transition hover:from-[#e62c2c] hover:to-[#e64e2e] active:scale-[0.98]"
           >
             <LogOut className="h-4 w-4" />
             Logout
@@ -123,14 +133,14 @@ const Navbar = () => {
         {/* Mobile Menu Button */}
         <div className="flex items-center gap-2 md:hidden">
           {tableNumber && (
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+            <span className="rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
               T-{tableNumber}
             </span>
           )}
           <button
             type="button"
             onClick={() => setIsOpen((v) => !v)}
-            className="rounded-xl p-2 text-slate-700 hover:bg-slate-100 hover:text-[#ff3131] focus:outline-none focus:ring-2 focus:ring-[#ff3131]"
+            className="rounded-xl p-2 text-slate-200 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-[#ff5733]"
             aria-expanded={isOpen}
             aria-label="Toggle menu"
           >
@@ -139,9 +149,15 @@ const Navbar = () => {
         </div>
       </div>
 
+      {/* Scroll Progress Indicator */}
+      <motion.div
+        style={{ scaleX }}
+        className="h-[2px] w-full origin-left bg-gradient-to-r from-[#ff3131] via-[#ff5733] to-amber-400"
+      />
+
       {/* Mobile Drawer */}
       {isOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-white/10 bg-[#0b101b] px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1">
             <MobileNavLink to="/Home" active={isActive("/Home")} icon={<Home className="h-5 w-5" />}>
               Menu
@@ -181,8 +197,8 @@ const NavLink = ({ to, icon, children, active, badge }) => (
     to={to}
     className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
       active
-        ? "bg-[#122348] text-white"
-        : "text-slate-700 hover:bg-slate-100 hover:text-[#ff3131]"
+        ? "bg-white/15 text-white shadow-inner"
+        : "text-slate-300 hover:bg-white/10 hover:text-white"
     }`}
   >
     {icon}
@@ -200,8 +216,8 @@ const MobileNavLink = ({ to, icon, children, active, badge }) => (
     to={to}
     className={`flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors ${
       active
-        ? "bg-[#122348] text-white"
-        : "text-slate-700 hover:bg-slate-100 hover:text-[#ff3131]"
+        ? "bg-white/15 text-white"
+        : "text-slate-300 hover:bg-white/10 hover:text-white"
     }`}
   >
     <span className="flex items-center gap-3">
