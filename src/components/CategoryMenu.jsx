@@ -423,6 +423,7 @@ export default function CategoryMenu({ categorySlug }) {
                         type="button"
                         variant="outline"
                         size="icon"
+                        aria-label="Decrease quantity"
                         className="h-8 w-8 rounded-full"
                         onClick={() => setItemQuantity((q) => Math.max(1, q - 1))}
                         disabled={itemQuantity <= 1}
@@ -436,6 +437,7 @@ export default function CategoryMenu({ categorySlug }) {
                         type="button"
                         variant="outline"
                         size="icon"
+                        aria-label="Increase quantity"
                         className="h-8 w-8 rounded-full"
                         onClick={() =>
                           setItemQuantity((q) => Math.min(selectedItem.quantity, q + 1))
@@ -468,6 +470,7 @@ export default function CategoryMenu({ categorySlug }) {
                                 type="button"
                                 variant="outline"
                                 size="icon"
+                                aria-label={`Decrease ${addon.name}`}
                                 className="h-7 w-7 rounded-full"
                                 onClick={() => handleAddonChange(idx, -1)}
                                 disabled={addon.quantity === 0}
@@ -481,6 +484,7 @@ export default function CategoryMenu({ categorySlug }) {
                                 type="button"
                                 variant="outline"
                                 size="icon"
+                                aria-label={`Increase ${addon.name}`}
                                 className="h-7 w-7 rounded-full"
                                 onClick={() => handleAddonChange(idx, 1)}
                               >

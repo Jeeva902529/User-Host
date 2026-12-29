@@ -97,7 +97,7 @@ const Login = () => {
             <img
               src={logo}
               alt="Crave Corner"
-              className="mx-auto mb-4 h-16 w-16 rounded-2xl border border-white/20 object-cover shadow-lg"
+              className="mx-auto mb-4 h-16 w-16 rounded-2xl border border-white/20 bg-white/95 object-contain p-1 shadow-lg"
             />
             <h1 className="text-3xl font-extrabold tracking-tight text-white">
               Welcome to <span className="text-[#ff5733]">Crave Corner</span>

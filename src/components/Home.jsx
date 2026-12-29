@@ -49,13 +49,13 @@ function Menu() {
             {/* Search & Section Filter */}
             <div className="w-full max-w-md space-y-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-200" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search categories (e.g. Pizza, Biryani, Cake)..."
-                  className="h-11 w-full rounded-xl border border-white/15 bg-white/10 pl-10 pr-4 text-sm text-white placeholder-slate-300 backdrop-blur-md outline-none focus:border-[#ff5733] focus:bg-white/15"
+                  placeholder="Search categories (Pizza, Biryani, Cake)..."
+                  className="h-11 w-full rounded-xl border border-white/20 bg-white/15 pl-10 pr-4 text-sm text-white placeholder-slate-200 backdrop-blur-md outline-none focus:border-[#ff5733] focus:bg-white/20"
                 />
               </div>
 
@@ -109,7 +109,7 @@ function Menu() {
               <section className="mt-12">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <h2 className="text-2xl font-extrabold tracking-tight text-[#122348] sm:text-3xl">
+                    <h2 aria-label="MENU" className="text-2xl font-extrabold tracking-tight text-[#122348] sm:text-3xl">
                       <span className="text-[#ff3131]">ME</span>NU
                     </h2>
                     <p className="mt-1 text-sm text-slate-600 sm:text-base">
@@ -130,7 +130,7 @@ function Menu() {
               <section className="mt-14">
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <h2 className="text-2xl font-extrabold tracking-tight text-[#122348] sm:text-3xl">
+                    <h2 aria-label="DESSERTS" className="text-2xl font-extrabold tracking-tight text-[#122348] sm:text-3xl">
                       <span className="text-[#ff3131]">DESS</span>ERTS
                     </h2>
                     <p className="mt-1 text-sm text-slate-600 sm:text-base">
@@ -188,7 +188,6 @@ function CategoryCard({ item }) {
       <img
         src={item.image}
         alt={item.name}
-        loading="lazy"
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />

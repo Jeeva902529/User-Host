@@ -22,17 +22,22 @@ const CartPage = () => {
   const token = localStorage.getItem("token");
 
   const fetchUserOrders = useCallback(async () => {
+    if (!selectedTable) {
+      setCartItems([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await axios.get(`${API_BASE_URL}/api/orders/my-orders`, {
-        params: selectedTable ? { tableNumber: selectedTable } : undefined,
+        params: { tableNumber: selectedTable },
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
 
       const list = Array.isArray(res.data) ? res.data : [];
-      const filteredOrders = selectedTable
-        ? list.filter((order) => String(order.tableNumber) === String(selectedTable))
-        : list;
+      const filteredOrders = list.filter(
+        (order) => String(order.tableNumber) === String(selectedTable)
+      );
 
       setCartItems(filteredOrders);
     } catch (error) {
@@ -171,9 +176,9 @@ const CartPage = () => {
               </p>
             </CardContent>
             <CardFooter className="flex justify-center pb-6">
-              <Link to="/Home">
+              <Link to={selectedTable ? "/Home" : "/"}>
                 <Button className="bg-[#ff3131] text-white hover:bg-[#e62c2c]">
-                  Browse Menu
+                  {selectedTable ? "Browse Menu" : "Sign In to Table"}
                 </Button>
               </Link>
             </CardFooter>

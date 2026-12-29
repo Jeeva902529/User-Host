@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DESSERT_CATEGORIES } from "../data/categories";
-import cake from "../assets/cake.jpg";
+import dessertVariety from "../assets/more.jpg";
 
 const DessertGallery = () => {
   return (
@@ -9,7 +9,7 @@ const DessertGallery = () => {
       {/* Hero Section */}
       <div
         className="relative flex h-64 w-full items-center justify-center bg-cover bg-center sm:h-80"
-        style={{ backgroundImage: `url(${cake})` }}
+        style={{ backgroundImage: `url(${dessertVariety})` }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-black/55 to-black/40" />
         <div className="relative z-10 px-4 text-center text-white">

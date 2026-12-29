@@ -72,7 +72,7 @@ const Navbar = () => {
         <div className="flex items-center gap-3">
           <Link to="/Home" className="flex items-center gap-2.5 group">
             <img
-              className="h-10 w-10 rounded-xl object-cover shadow-xs transition-transform duration-200 group-hover:scale-105"
+              className="h-10 w-10 rounded-xl border border-slate-200 bg-white object-contain p-0.5 shadow-xs transition-transform duration-200 group-hover:scale-105"
               src={logo}
               alt="Crave Corner Logo"
             />
