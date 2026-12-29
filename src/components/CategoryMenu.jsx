@@ -180,7 +180,7 @@ export default function CategoryMenu({ categorySlug }) {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-[#070a10] text-slate-100 md:flex-row">
+    <div className="flex min-h-[calc(100vh-4rem)] flex-col overflow-x-hidden bg-[#070a10] text-slate-100 md:flex-row">
       {/* Left Hero Panel */}
       <div className="relative h-60 shrink-0 overflow-hidden border-b border-white/10 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-[42%] md:border-b-0 md:border-r lg:w-[46%]">
         <motion.img

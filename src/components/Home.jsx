@@ -49,7 +49,7 @@ function Menu() {
   const showDesserts = activeTab === "all" || activeTab === "dessert";
 
   return (
-    <div className="min-h-screen bg-[#070a10] text-slate-100 pb-20">
+    <div className="min-h-screen overflow-x-hidden bg-[#070a10] text-slate-100 pb-20">
       {/* Editorial Parallax Hero */}
       <section ref={heroRef} className="relative overflow-hidden border-b border-white/10">
         <motion.div
@@ -247,10 +247,10 @@ function Menu() {
 
                   {/* Top-Right Bento Tile */}
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0.85, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: 0.1 }}
+                    viewport={{ once: true, amount: 0.01 }}
+                    transition={{ duration: 0.45, delay: 0.05 }}
                     className="md:col-span-6"
                   >
                     <Link
@@ -260,10 +260,10 @@ function Menu() {
                       <img
                         src={biryaniHero}
                         alt="Royal Biryani"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 to-transparent" />
-                      <div className="relative z-10 flex flex-col justify-end p-6">
+                      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-transparent" />
+                      <div className="relative z-10 flex w-full flex-col justify-end p-6">
                         <span className="inline-flex w-fit items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
                           <Utensils className="h-3 w-3" /> Signature
                         </span>
@@ -279,10 +279,10 @@ function Menu() {
 
                   {/* Bottom-Right Split Bento Tiles */}
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0.85, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: 0.15 }}
+                    viewport={{ once: true, amount: 0.01 }}
+                    transition={{ duration: 0.45, delay: 0.1 }}
                     className="md:col-span-3"
                   >
                     <Link
@@ -292,10 +292,10 @@ function Menu() {
                       <img
                         src={momosHero}
                         alt="Hand-Folded Momos"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                      <div className="relative z-10 flex flex-col justify-end p-4">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                      <div className="relative z-10 flex w-full flex-col justify-end p-4">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#ff5733]">
                           Steamed &amp; Crispy
                         </span>
@@ -305,10 +305,10 @@ function Menu() {
                   </motion.div>
 
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0.85, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
+                    viewport={{ once: true, amount: 0.01 }}
+                    transition={{ duration: 0.45, delay: 0.15 }}
                     className="md:col-span-3"
                   >
                     <Link
@@ -318,10 +318,10 @@ function Menu() {
                       <img
                         src={cakeHero}
                         alt="Sweet Finale Desserts"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                      <div className="relative z-10 flex flex-col justify-end p-4">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                      <div className="relative z-10 flex w-full flex-col justify-end p-4">
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                           <Clock className="h-3 w-3" /> 12 Varieties
                         </span>
@@ -432,10 +432,10 @@ function Menu() {
 function CategoryCard({ item, index = 0 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0.85, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.04, 0.28) }}
+      viewport={{ once: true, amount: 0.01 }}
+      transition={{ duration: 0.35, delay: Math.min(index * 0.03, 0.2) }}
       whileHover={{ y: -6 }}
       whileTap={{ scale: 0.98 }}
     >
